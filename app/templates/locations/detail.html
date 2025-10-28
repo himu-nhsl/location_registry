@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}{{ location.name }} - Hospital Registry{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1><i class="bi bi-building"></i> {{ location.name }}</h1>
+        <p class="text-muted">Code: {{ location.code }}</p>
+    </div>
+<!-- In the header buttons or action section -->
+<!-- In the header buttons -->
+<div class="btn-group">
+    <a href="{{ url_for('main.location_edit', location_id=location.id) }}{% if request.args.get('admin') %}?admin=secret123{% endif %}" class="btn btn-primary">
+        <i class="bi bi-pencil"></i> Edit
+    </a>
+    <form method="post" action="{{ url_for('main.location_delete', location_id=location.id) }}{% if request.args.get('admin') %}?admin=secret123{% endif %}" 
+          class="d-inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <!-- Add hidden admin field -->
+        {% if request.args.get('admin') %}
+        <input type="hidden" name="admin" value="secret123">
+        {% endif %}
+        <button type="submit" class="btn btn-outline-danger" 
+                onclick="return confirm('Are you sure you want to delete {{ location.name }}?')">
+            <i class="bi bi-trash"></i> Delete
+        </button>
+    </form>
+    <a href="{{ url_for('main.locations_list') }}{% if request.args.get('admin') %}?admin=secret123{% endif %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Back to List
+    </a>
+</div>
+</div>
+
+
+<!-- In the delete form -->
+<form method="post" action="{{ url_for('main.location_delete', location_id=location.id) }}{% if request.args.get('admin') %}?admin=secret123{% endif %}" 
+      class="d-inline" onsubmit="return confirm('Are you sure you want to delete this location?');">
+    <button type="submit" class="btn btn-outline-danger" title="Delete">
+        <i class="bi bi-trash"></i> Delete
+    </button>
+</form>
+
+<div class="row">
+    <!-- Location Details -->
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Location Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <th width="40%">Code:</th>
+                                <td><strong>{{ location.code }}</strong></td>
+                            </tr>
+                            <tr>
+                                <th>Status:</th>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if location.status == 'active' else 'warning' }}">
+                                        {{ location.status|title }}
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Operational Status:</th>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if location.operational_status == 'operational' else 'danger' }}">
+                                        {{ location.operational_status|title }}
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Type:</th>
+                                <td>{{ location.type|replace('-', ' ')|title }}</td>
+                            </tr>
+                            <tr>
+                                <th>Mode:</th>
+                                <td>{{ location.mode|title }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <th width="40%">Department:</th>
+                                <td>{{ location.department|title if location.department else '-' }}</td>
+                            </tr>
+                            <tr>
+                                <th>Parent Location:</th>
+                                <td>
+                                    {% if location.parent %}
+                                        <a href="{{ url_for('main.location_detail', location_id=location.parent.id) }}">
+                                            {{ location.parent.name }}
+                                        </a>
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Contact Person:</th>
+                                <td>{{ location.contact_person if location.contact_person else '-' }}</td>
+                            </tr>
+                            <tr>
+                                <th>Contact Info:</th>
+                                <td>{{ location.contact_person_telecom if location.contact_person_telecom else '-' }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                {% if location.other_name %}
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <strong>Other Name:</strong> {{ location.other_name }}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if location.description %}
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <strong>Description:</strong>
+                        <p class="mt-1">{{ location.description }}</p>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if location.telecom %}
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <strong>Telecom:</strong> {{ location.telecom }}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if location.how_to_find %}
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <strong>How to Find:</strong>
+                        <p class="mt-1">{{ location.how_to_find }}</p>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if location.use_for %}
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <strong>Use For:</strong>
+                        <p class="mt-1">{{ location.use_for }}</p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            <div class="card-footer text-muted">
+                <small>
+                    Created: {{ location.created_at.strftime('%Y-%m-%d %H:%M') }} | 
+                    Last Updated: {{ location.last_updated.strftime('%Y-%m-%d %H:%M') }}
+                </small>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Sidebar -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Change History</h5>
+            </div>
+            <div class="card-body">
+                {% if history %}
+                <div class="list-group list-group-flush">
+                    {% for record in history %}
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1 text-capitalize">{{ record.action }}</h6>
+                            <small class="text-muted">{{ record.changed_at.strftime('%m/%d %H:%M') }}</small>
+                        </div>
+                        <p class="mb-1">By: {{ record.changed_by }}</p>
+                        {% if record.changes %}
+                        <small class="text-muted">
+                            {% for field, change in record.changes.items() %}
+                                {{ field }}: {{ change.old }} → {{ change.new }}<br>
+                            {% endfor %}
+                        </small>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">No history records found.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('main.api_location_detail', location_id=location.id) }}" 
+                       class="btn btn-outline-info btn-sm" target="_blank">
+                        <i class="bi bi-code-slash"></i> View JSON
+                    </a>
+                    <a href="{{ url_for('main.api_location_history', location_id=location.id) }}" 
+                       class="btn btn-outline-info btn-sm" target="_blank">
+                        <i class="bi bi-clock-history"></i> History JSON
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

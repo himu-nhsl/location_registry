@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Hospital Registry{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-speedometer2"></i> Dashboard</h1>
+    <a href="{{ url_for('main.location_create') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Add New Location
+    </a>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-5">
+    <div class="col-md-4">
+        <div class="card text-bg-primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title">Total Locations</h5>
+                        <h2 class="display-4">{{ total_locations }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-building display-6"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-bg-success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title">Active Locations</h5>
+                        <h2 class="display-4">{{ active_locations }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-check-circle display-6"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-bg-info">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title">Operational</h5>
+                        <h2 class="display-4">{{ operational_locations }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-gear display-6"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Locations -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="bi bi-clock-history"></i> Recently Updated Locations
+        </h5>
+    </div>
+    <div class="card-body">
+        {% if recent_locations %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Last Updated</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for location in recent_locations %}
+                    <tr>
+                        <td><strong>{{ location.code }}</strong></td>
+                        <td>{{ location.name }}</td>
+                        <td>
+                            <span class="badge bg-secondary">{{ location.type|replace('-', ' ')|title }}</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-{{ 'success' if location.status == 'active' else 'warning' }}">
+                                {{ location.status }}
+                            </span>
+                        </td>
+                        <td>
+                            <small class="text-muted">
+                                {{ location.last_updated.strftime('%Y-%m-%d %H:%M') }}
+                            </small>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('main.location_detail', location_id=location.id) }}" 
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i> View
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4">
+            <i class="bi bi-inbox display-1 text-muted"></i>
+            <p class="mt-3">No locations found.</p>
+            <a href="{{ url_for('main.location_create') }}" class="btn btn-primary">
+                Add First Location
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('main.locations_list') }}" class="btn btn-outline-primary">
+                        <i class="bi bi-list-ul"></i> View All Locations
+                    </a>
+                    <a href="{{ url_for('main.location_create') }}" class="btn btn-outline-success">
+                        <i class="bi bi-plus-circle"></i> Create New Location
+                    </a>
+                    <a href="{{ url_for('main.api_locations') }}" class="btn btn-outline-info">
+                        <i class="bi bi-code-slash"></i> View Locations API
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">System Information</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li><i class="bi bi-check-circle text-success"></i> Application: Running</li>
+                    <li><i class="bi bi-check-circle text-success"></i> Database: Connected</li>
+                    <li><i class="bi bi-check-circle text-success"></i> CRUD Operations: Enabled</li>
+                    <li><i class="bi bi-check-circle text-success"></i> History Tracking: Active</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
